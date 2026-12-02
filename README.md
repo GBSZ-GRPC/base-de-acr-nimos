@@ -2,6 +2,8 @@
 
 O Node.js serve a interface e a API no mesmo endereço. O MariaDB fica no computador que executa a aplicação. O repositório contém o código e a estrutura do banco.
 
+[Abrir a página do Localizador](https://gbsz-grpc.github.io/base-de-acr-nimos/) · [Abrir a consulta pública pelo túnel atual](https://bc9b707a730e59.app.lhr.life/)
+
 ## Executar no computador com o banco
 
 1. Instale Node.js e execute `npm ci`.
@@ -13,6 +15,6 @@ O Node.js serve a interface e a API no mesmo endereço. O MariaDB fica no comput
 
 ## Acesso de outro computador
 
-Use um túnel HTTPS com autenticação, direcionado ao serviço Node em `http://127.0.0.1:3000`. A consulta do catálogo pode responder sem login da aplicação, então controle o acesso também na entrada do túnel. Mantenha a porta do MariaDB restrita à máquina.
+Para oferecer consulta pública, execute uma instância separada com `PUBLIC_CONSULTATION=true`, `BIND_HOST=127.0.0.1` e uma porta própria, como `3011`. Essa instância expõe apenas a consulta e os campos públicos do catálogo. Direcione o túnel HTTPS à porta dessa instância. A manutenção e o editor de cadernos continuam na instância local.
 
-Ao usar um proxy HTTPS local, configure `COOKIE_SECURE=true` e `TRUST_LOOPBACK_PROXY=true`. O endereço remoto funciona enquanto o PC, o MariaDB, o Node e o túnel estiverem ativos. O link HTTPS pode ser adicionado a este README depois da configuração. GitHub Pages pode hospedar uma página de entrada estática.
+Ao usar um proxy HTTPS local, configure `COOKIE_SECURE=true` e `TRUST_LOOPBACK_PROXY=true`. O endereço remoto funciona enquanto o PC, o MariaDB, o Node e o túnel estiverem ativos. Quando o endereço temporário mudar, atualize o botão em `docs/index.html` e o link neste README.

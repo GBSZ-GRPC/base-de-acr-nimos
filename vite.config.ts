@@ -14,7 +14,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "server/**/*.test.mjs"],
     exclude: [
       "src/editor/medicaoFisicaCatalog.test.ts",
       "src/editor/pldCatalog.test.ts",

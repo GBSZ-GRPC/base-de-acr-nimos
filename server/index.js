@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import compression from "compression";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import multer from "multer";
@@ -10,15 +11,38 @@ import { fileURLToPath } from "node:url";
 import { pool, parseJson } from "./db.js";
 import bcrypt from "bcryptjs";
 import { authenticate, issueToken, requireRole } from "./auth.js";
+import { publicCatalogRecord } from "./public-catalog.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const uploadDir = path.resolve(process.env.PRIVATE_UPLOAD_DIR || path.join(root, "private_uploads"));
 mkdirSync(uploadDir, { recursive: true });
 const app = express();
+const publicConsultation = process.env.PUBLIC_CONSULTATION === "true";
 app.disable("x-powered-by");
 if (process.env.TRUST_LOOPBACK_PROXY === "true") app.set("trust proxy", "loopback");
 app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: "same-origin" } }));
+if (publicConsultation) {
+  app.use(compression());
+  app.use("/api", (req, res, next) => {
+    if (!["GET", "HEAD"].includes(req.method) || req.path !== "/acronimos") {
+      return res.status(403).json({ error: "Somente consulta ao catálogo público." });
+    }
+    next();
+  });
+  app.use("/api/acronimos", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }));
+  app.get("/backend-config.js", (_req, res) => res.type("application/javascript").send(
+    `window.ACRONYM_BACKEND_CONFIG = { provider: "mariadb", publicConsultation: true };
+    window.getAcronymSupabaseClient = () => null;
+    document.documentElement.classList.add("public-consultation");
+    const publicUrl = new URL(location.href);
+    if (publicUrl.searchParams.has("view")) {
+      publicUrl.searchParams.delete("view");
+      history.replaceState(null, "", publicUrl);
+    }`
+  ));
+  app.get(["/editor.js", "/maintenance.js"], (_req, res) => res.type("application/javascript").send("// Consulta pública."));
+}
 app.use(express.json({ limit: "20mb", type: "application/json" }));
 app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false }));
 app.use(express.static(path.join(root, "dist"), { index: "index.html", etag: true }));
@@ -197,7 +221,8 @@ app.get("/api/acronimos", asyncRoute(async (req, res) => {
   if (version) { sql += " AND c.versao=?"; params.push(version); }
   sql += " GROUP BY a.id,a.acronimo,a.payload,a.ativo,a.atualizado_em ORDER BY a.acronimo";
   const [rows] = await pool.execute(sql, params);
-  res.json(rows.map((row) => ({ ...parseJson(row.payload), id: row.id, acronimo: row.acronimo, active: Boolean(row.ativo), updated_at: row.atualizado_em, cadernos: parseJson(row.cadernos || "[]") })));
+  const records = rows.map((row) => ({ ...parseJson(row.payload), id: row.id, acronimo: row.acronimo, active: Boolean(row.ativo), updated_at: row.atualizado_em, cadernos: parseJson(row.cadernos || "[]") }));
+  res.json(publicConsultation ? records.map(publicCatalogRecord) : records);
 }));
 
 app.post("/api/acronimos/resolver", asyncRoute(async (req,res)=>{

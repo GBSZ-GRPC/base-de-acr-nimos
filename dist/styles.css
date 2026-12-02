@@ -631,3 +631,7 @@ body.documents-mode { overflow: hidden; }
 .record-groups button { border: 1px solid #50678f; border-radius: 10px; padding: 10px 20px; background: #191c23; color: #e8edf7; font: inherit; font-weight: 700; cursor: pointer; }
 .record-groups button[aria-pressed="true"] { background: #08296C; color: #fff; border-color: #779de7; }
 .record-groups button:focus-visible { outline: 3px solid #92b9ff; outline-offset: 3px; }
+.public-consultation [data-view="maintenance"],
+.public-consultation [data-view="documents"] {
+  display: none;
+}
