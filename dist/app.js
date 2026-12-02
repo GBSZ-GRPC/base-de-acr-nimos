@@ -13,6 +13,9 @@ const state = {
 const elements = {};
 const byId = (id) => document.getElementById(id);
 const EMPTY_LABEL = "Não informado no caderno";
+const publicConsultation = window.ACRONYM_BACKEND_CONFIG?.publicConsultation === true;
+const publicDetails = new Map();
+const pendingDetails = new Map();
 
 function normalized(value) {
   return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -189,8 +192,9 @@ function matchesFilters(record) {
   if (es === "unknown" && record.es !== null) return false;
   if (unit && record.unidade !== unit) return false;
   if (dimension && !(record.dimensoes ?? []).includes(dimension)) return false;
-  if (formula === "yes" && !record.formula_latex) return false;
-  if (formula === "no" && record.formula_latex) return false;
+  const hasFormula = record.tem_formula ?? Boolean(record.formula_latex);
+  if (formula === "yes" && !hasFormula) return false;
+  if (formula === "no" && hasFormula) return false;
   return true;
 }
 
@@ -555,12 +559,42 @@ function renderContext(record) {
   });
 }
 
+async function loadPublicDetail(id) {
+  if (pendingDetails.has(id)) return;
+  const request = (async () => {
+    const response = await fetch(`/api/acronimos?id=${encodeURIComponent(id)}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const [record] = await response.json();
+    if (record?.id !== id) throw new Error("Registro indisponível.");
+    publicDetails.set(id, record);
+  })();
+  pendingDetails.set(id, request);
+  try {
+    await request;
+    if (state.selected?.id === id) renderDetail();
+  } catch {
+    if (state.selected?.id === id) byId("public-detail-status").textContent = "Não foi possível carregar a ficha. Selecione o acrônimo novamente.";
+  } finally {
+    pendingDetails.delete(id);
+  }
+}
+
 function renderDetail() {
   const content = byId("detail-content");
+  const status = byId("public-detail-status");
+  status.hidden = true;
   if (!state.selected) {
     content.hidden = true;
     return;
   }
+  if (publicConsultation && !publicDetails.has(state.selected.id)) {
+    content.hidden = true;
+    status.hidden = false;
+    status.textContent = `Carregando a ficha de ${state.selected.acronimo}…`;
+    void loadPublicDetail(state.selected.id);
+    return;
+  }
+  if (publicConsultation) state.selected = recordForContext(publicDetails.get(state.selected.id));
   const record = state.selected;
   content.hidden = false;
   setText("detail-type", record.tipo, "Sem tipo");
@@ -707,7 +741,7 @@ function bindEvents() {
 async function initialize() {
   try {
     const isMariaDb = window.ACRONYM_BACKEND_CONFIG?.provider === "mariadb";
-    const response = await fetch(isMariaDb ? "/api/acronimos" : DATA_URL);
+    const response = await fetch(isMariaDb ? `/api/acronimos${publicConsultation ? "?resumo=1" : ""}` : DATA_URL);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const records = await response.json();
     state.catalogAssociations = isMariaDb ? [] : await loadCatalogAssociations();

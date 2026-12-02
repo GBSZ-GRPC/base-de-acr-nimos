@@ -41,3 +41,24 @@ export function publicCatalogRecord(record) {
     })
   };
 }
+
+function summaryDefinition(record) {
+  return {
+    ...scalarFields(record, [
+      "id", "acronimo", "nome_extenso", "descricao", "tipo", "unidade", "categoria",
+      "secao_caderno", "assunto", "es", "dimensoes", "dependencias", "acronimos_usados_equacao",
+      "caderno_origem", "codigo_caderno", "versao_regra", "texto_es", "condicional"
+    ]),
+    tem_formula: Boolean(record.formula_latex || record.linhas_comando?.some?.((line) => line?.formula_latex))
+  };
+}
+
+export function publicCatalogSummary(record) {
+  return {
+    ...summaryDefinition(record),
+    cadernos: record.cadernos.map((book) => scalarFields(book, ["codigo", "titulo", "versao"])),
+    ...(Array.isArray(record.definicoes_cadernos) && {
+      definicoes_cadernos: record.definicoes_cadernos.filter(Boolean).map(summaryDefinition)
+    })
+  };
+}

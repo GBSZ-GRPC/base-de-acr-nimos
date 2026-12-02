@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { pool, parseJson } from "./db.js";
 import bcrypt from "bcryptjs";
 import { authenticate, issueToken, requireRole } from "./auth.js";
-import { publicCatalogRecord } from "./public-catalog.js";
+import { publicCatalogRecord, publicCatalogSummary } from "./public-catalog.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -211,6 +211,7 @@ app.get("/api/acronimos", asyncRoute(async (req, res) => {
   const term = String(req.query.q || "").trim();
   const caderno = String(req.query.caderno || "").trim();
   const version = String(req.query.versao || "").trim();
+  const id = publicConsultation ? String(req.query.id || "").trim() : "";
   const params = [];
   let sql = `SELECT a.id,a.acronimo,a.payload,a.ativo,a.atualizado_em,
       COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id',c.id,'codigo',c.codigo,'titulo',c.nome,'versao',c.versao)),JSON_ARRAY()) AS cadernos
@@ -219,10 +220,12 @@ app.get("/api/acronimos", asyncRoute(async (req, res) => {
   if (term) { sql += " AND (a.acronimo LIKE ? OR JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.nome_extenso')) LIKE ? OR JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.descricao')) LIKE ?)"; params.push(`%${term}%`,`%${term}%`,`%${term}%`); }
   if (caderno) { sql += " AND (c.codigo=? OR c.nome=?)"; params.push(caderno,caderno); }
   if (version) { sql += " AND c.versao=?"; params.push(version); }
+  if (id) { sql += " AND a.id=?"; params.push(id); }
   sql += " GROUP BY a.id,a.acronimo,a.payload,a.ativo,a.atualizado_em ORDER BY a.acronimo";
   const [rows] = await pool.execute(sql, params);
   const records = rows.map((row) => ({ ...parseJson(row.payload), id: row.id, acronimo: row.acronimo, active: Boolean(row.ativo), updated_at: row.atualizado_em, cadernos: parseJson(row.cadernos || "[]") }));
-  res.json(publicConsultation ? records.map(publicCatalogRecord) : records);
+  if (!publicConsultation) return res.json(records);
+  return res.json(records.map(req.query.resumo === "1" ? publicCatalogSummary : publicCatalogRecord));
 }));
 
 app.post("/api/acronimos/resolver", asyncRoute(async (req,res)=>{
