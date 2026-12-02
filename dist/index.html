@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Localizador dos acrônimos dos cadernos de regras de comercialização da CCEE, versão 2026.1.0.">
+  <meta name="theme-color" content="#08296C">
+  <title>Localizador de Acrônimos CCEE</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+  <script defer src="backend-config.js"></script>
+  <script defer src="record-groups.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="maintenance.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#detail">Pular para o conteúdo</a>
+
+  <header class="masthead">
+    <div class="brand-copy">
+      <h1>Localizador de Acrônimos</h1>
+    </div>
+    <nav class="app-tabs" aria-label="Áreas do sistema">
+      <button class="app-tab active" type="button" data-view="catalog" aria-current="page">Consulta</button>
+      <button class="app-tab" type="button" data-view="maintenance">Manutenção</button>
+      <button class="app-tab" type="button" data-view="documents">Cadernos <span class="testing-badge">Em testes</span></button>
+    </nav>
+    <div class="dataset-meta" aria-label="Informações da base">
+      <span class="status-dot"></span>
+      <span>Cadernos CCEE</span>
+      <span class="version-badge">v2026.1.0</span>
+    </div>
+  </header>
+
+  <div id="catalog-view" class="app-view">
+  <div class="record-groups" role="group" aria-label="Separar registros na consulta">
+<button type="button" data-catalog-group="acronyms" aria-pressed="true">Acrônimos</button>
+<button type="button" data-catalog-group="sets" aria-pressed="false">Conjuntos</button>
+</div>
+  <section class="filter-bar" aria-label="Filtros da base">
+    <div class="filter-heading">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.4L10 20v-7.9L4 5Z"/></svg>
+      <span>Filtros</span>
+    </div>
+    <label class="filter-control notebook-filter"><span>Caderno</span><select id="filter-notebook"><option value="">Todos</option></select></label>
+    <label class="filter-control"><span>Versão</span><select id="filter-version"><option value="">Todas</option></select></label>
+    <label class="filter-control"><span>Tipo</span><select id="filter-type"><option value="">Todos</option></select></label>
+    <label class="filter-control"><span>Categoria</span><select id="filter-category"><option value="">Todas</option></select></label>
+    <label class="filter-control"><span>Assunto</span><select id="filter-subject"><option value="">Todos</option></select></label>
+    <label class="filter-control"><span>ES</span><select id="filter-es"><option value="">Todos</option><option value="yes">Sim</option><option value="no">Não</option><option value="unknown">Não conferido</option></select></label>
+    <label class="filter-control"><span>Unidade</span><select id="filter-unit"><option value="">Todas</option></select></label>
+    <label class="filter-control"><span>Dimensão</span><select id="filter-dimension"><option value="">Todas</option></select></label>
+    <label class="filter-control"><span>Fórmula</span><select id="filter-formula"><option value="">Todas</option><option value="yes">Com fórmula</option><option value="no">Sem fórmula</option></select></label>
+    <button class="reset-button" id="reset-filters" type="button" title="Limpar pesquisa e filtros">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      <span>Limpar</span>
+    </button>
+  </section>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Lista de acrônimos">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="search" type="search" placeholder="Buscar acrônimo ou descrição" autocomplete="off" aria-label="Buscar acrônimos">
+        <kbd>/</kbd>
+      </div>
+      <div class="results-summary" aria-live="polite">
+        <strong id="result-count">0</strong>
+        <span>resultados</span>
+      </div>
+      <nav id="acronym-list" class="acronym-list" aria-label="Resultados"></nav>
+      <div id="empty-state" class="empty-list" hidden>
+        <span>∅</span>
+        <p>Nenhum acrônimo corresponde aos filtros.</p>
+      </div>
+    </aside>
+
+    <main id="detail" class="detail" tabindex="-1">
+      <div id="loading-state" class="loading-state">
+        <div class="spinner"></div>
+        <p>Carregando base de acrônimos…</p>
+      </div>
+
+      <article id="detail-content" hidden>
+        <header class="detail-hero">
+          <div>
+            <div class="detail-kicker"><span id="detail-type">—</span><span>•</span><span id="detail-id">—</span></div>
+            <h2 id="detail-acronym">—</h2>
+            <p id="detail-name">—</p>
+          </div>
+          <div class="hero-actions">
+            <button id="open-full-record" class="icon-button full-record-button" type="button" title="Abrir ficha completa">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5M3 8l6-6M21 8l-6-6M3 16l6 6M21 16l-6 6"/></svg>
+              <span>Ficha completa</span>
+            </button>
+            <button id="copy-acronym" class="icon-button" type="button" title="Copiar acrônimo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              <span>Copiar</span>
+            </button>
+            <button id="copy-json" class="icon-button" type="button" title="Copiar registro JSON">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-5 8 5 8M16 4l5 8-5 8M14 3l-4 18"/></svg>
+              <span>JSON</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="card description-card">
+          <div class="section-label">Descrição do acrônimo</div>
+          <p id="detail-description"></p>
+        </section>
+
+        <section class="card formula-card">
+          <div class="card-heading-row">
+            <div>
+              <div class="section-label">Álgebra renderizada</div>
+              <p class="section-hint">Expressão transcrita e vinculada ao registro</p>
+            </div>
+            <span id="formula-status" class="quality-badge"></span>
+          </div>
+          <div id="formula-render" class="formula-render"></div>
+          <details id="formula-source-wrap" class="formula-source-wrap">
+            <summary>Ver LaTeX original</summary>
+            <pre id="formula-source"></pre>
+          </details>
+        </section>
+
+        <section class="facts-grid" aria-label="Características do acrônimo">
+          <div class="fact-card">
+            <div class="fact-icon">◇</div><div><span>Dimensões</span><div id="detail-dimensions" class="pill-row"></div></div>
+          </div>
+          <div class="fact-card">
+            <div class="fact-icon">↔</div><div><span>Unidade de medida</span><strong id="detail-unit">—</strong></div>
+          </div>
+          <div class="fact-card">
+            <div class="fact-icon">#</div><div><span>Linha de comando</span><strong id="detail-command">—</strong></div>
+          </div>
+          <div class="fact-card">
+            <div class="fact-icon">◉</div><div><span>Versão</span><strong id="detail-version">—</strong></div>
+          </div>
+        </section>
+
+        <section class="two-column">
+          <div class="card dependency-card">
+            <div class="card-heading-row">
+              <div>
+                <div class="section-label">Acrônimos usados no cálculo</div>
+                <p class="section-hint">Selecione uma dependência para navegar</p>
+              </div>
+              <button id="analyze-dependencies" class="primary-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="m8 11 8-4M8 13l8 4"/></svg>
+                Analisar rede
+              </button>
+            </div>
+            <div id="detail-dependencies" class="dependency-pills"></div>
+          </div>
+
+          <div class="card classification-card">
+            <div class="section-label">Classificação</div>
+            <dl>
+              <div><dt>Categoria</dt><dd id="detail-category">—</dd></div>
+              <div><dt>Assunto</dt><dd id="detail-subject">—</dd></div>
+              <div><dt>ES</dt><dd id="detail-es">—</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="card provenance-card">
+          <div class="section-label">Origem no caderno</div>
+          <div class="provenance-grid">
+            <div><span>Seção</span><strong id="detail-section">—</strong></div>
+            <div><span>Páginas do PDF</span><div id="detail-pages" class="pill-row"></div></div>
+            <div><span>IDs de equação</span><div id="detail-equations" class="pill-row"></div></div>
+          </div>
+        </section>
+
+        <section id="context-card" class="card context-card">
+          <div class="section-label">Contexto normativo</div>
+          <div id="context-items" class="context-items"></div>
+        </section>
+      </article>
+    </main>
+  </div>
+  </div>
+
+  <main id="maintenance-view" class="maintenance-view app-view" hidden>
+    <section class="maintenance-hero">
+      <div>
+        <p class="eyebrow">Área administrativa</p>
+        <h2 id="maintenance-heading">Manutenção dos acrônimos</h2>
+        <p>Cadastre, revise e organize a base sem editar arquivos ou código.</p>
+      </div>
+      <div class="maintenance-actions">
+        <span id="backend-status" class="backend-status local">Rascunho local</span>
+        <button id="export-maintenance" class="secondary-button" type="button">Exportar JSON</button>
+        <button id="new-acronym" class="primary-button maintenance-primary" type="button">+ Novo acrônimo</button>
+      </div>
+    </section>
+
+    <section id="database-setup-card" class="database-setup-card">
+      <div class="setup-icon" aria-hidden="true">DB</div>
+      <div>
+        <strong>Banco online preparado, ainda não conectado</strong>
+        <p>As alterações desta prévia ficam somente neste navegador. Após conectar o Supabase, a consulta e a manutenção passarão a compartilhar a mesma base online, protegida por login e permissões.</p>
+      </div>
+      <button id="open-connection-info" class="secondary-button" type="button">Ver preparação</button>
+    </section>
+
+    <section id="maintenance-auth-card" class="maintenance-auth-card" hidden>
+      <div><strong>Acesso de manutenção</strong><p id="auth-copy">Entre com o e-mail autorizado para editar a base online.</p></div>
+      <form id="auth-form"><input id="auth-email" type="email" required autocomplete="username" placeholder="nome@empresa.com.br"><input id="auth-password" type="password" required autocomplete="current-password" placeholder="Senha"><button class="primary-button maintenance-primary" type="submit">Entrar</button></form>
+      <button id="sign-out" class="secondary-button" type="button" hidden>Sair</button>
+    </section>
+
+    <section class="maintenance-metrics" aria-label="Resumo da base">
+      <article><span>Total de registros</span><strong id="metric-total">0</strong><small>na base atual</small></article>
+      <article><span>Com fórmula</span><strong id="metric-formulas">0</strong><small>LaTeX preenchido</small></article>
+      <article><span>Com linha de comando</span><strong id="metric-commands">0</strong><small>texto estruturado</small></article>
+      <article><span>Revisão pendente</span><strong id="metric-pending">0</strong><small>precisam de atenção</small></article>
+    </section>
+
+    <div class="record-groups" role="group" aria-label="Separar registros na manutenção">
+<button type="button" data-maintenance-group="acronyms" aria-pressed="true">Acrônimos</button>
+<button type="button" data-maintenance-group="sets" aria-pressed="false">Conjuntos</button>
+</div>
+    <section class="maintenance-panel">
+      <div class="maintenance-toolbar">
+        <label class="admin-search">
+          <span>Buscar na manutenção</span>
+          <input id="maintenance-search" type="search" placeholder="Acrônimo, descrição, seção…">
+        </label>
+        <label class="admin-filter"><span>Tipo</span><select id="maintenance-type"><option value="">Todos</option></select></label>
+        <label class="admin-filter"><span>Situação</span><select id="maintenance-status"><option value="">Todas</option><option value="complete">Completo</option><option value="pending">Pendente</option></select></label>
+        <div class="admin-result-count"><strong id="maintenance-count">0</strong><span>registros</span></div>
+      </div>
+      <div class="maintenance-table-wrap">
+        <table class="maintenance-table">
+          <thead><tr><th id="maintenance-symbol-heading">Acrônimo</th><th>Descrição</th><th>Tipo</th><th>Versão</th><th>Situação</th><th class="actions-column">Ações</th></tr></thead>
+          <tbody id="maintenance-table-body"></tbody>
+        </table>
+        <div id="maintenance-empty" class="maintenance-empty" hidden>Nenhum registro encontrado.</div>
+      </div>
+    </section>
+  </main>
+
+  <main id="documents-view" class="documents-view app-view" hidden>
+    <div class="documents-layout">
+      <aside id="documents-sidebar" class="documents-sidebar" aria-label="Navegação dos cadernos">
+        <header class="documents-sidebar-header">
+          <div class="documents-sidebar-title">
+            <p class="eyebrow">Editor</p>
+            <h2>Cadernos</h2>
+          </div>
+          <button id="toggle-documents-sidebar" class="document-icon-button" type="button" aria-label="Recolher lista de cadernos" aria-expanded="true">‹</button>
+        </header>
+        <div class="documents-sidebar-content">
+          <button id="new-document" class="primary-button document-new-button" type="button">+ Novo documento</button>
+          <label class="document-search">
+            <span>Buscar por título</span>
+            <input id="document-search" type="search" placeholder="Digite o título…" autocomplete="off">
+          </label>
+          <div class="document-list-summary"><strong id="document-count">0</strong><span>documentos</span></div>
+          <nav id="document-list" class="document-list" aria-label="Documentos"></nav>
+          <div id="document-list-empty" class="document-list-empty" hidden>Nenhum documento encontrado.</div>
+        </div>
+      </aside>
+
+      <section class="document-workspace" aria-label="Editor de caderno">
+        <div id="documents-auth" class="documents-auth" hidden>
+          <div>
+            <p class="eyebrow">Acesso protegido</p>
+            <h2>Entre para editar os cadernos</h2>
+            <p id="documents-auth-message">Use um e-mail autorizado na manutenção de acrônimos.</p>
+          </div>
+          <form id="documents-auth-form">
+            <label><span>E-mail</span><input id="documents-auth-email" type="email" required autocomplete="username" placeholder="nome@empresa.com.br"></label>
+            <label><span>Senha</span><input id="documents-auth-password" type="password" required autocomplete="current-password"></label>
+            <button class="primary-button maintenance-primary" type="submit">Enviar link de acesso</button>
+          </form>
+          <button id="documents-sign-out" class="secondary-button" type="button" hidden>Sair</button>
+        </div>
+
+        <div id="document-empty-state" class="document-empty-state">
+          <span aria-hidden="true">▤</span>
+          <h2>Selecione ou crie um caderno</h2>
+          <p>Os documentos são salvos automaticamente no banco online.</p>
+        </div>
+
+        <article id="document-editor-panel" class="document-editor-panel" hidden>
+          <header class="document-editor-header">
+            <button id="open-documents-sidebar" class="document-icon-button mobile-sidebar-button" type="button" aria-label="Abrir lista de cadernos">☰</button>
+            <div class="document-heading">
+              <p class="eyebrow">Rascunho</p>
+              <h2 id="document-title">Sem título</h2>
+              <p id="document-meta">—</p>
+            </div>
+            <div class="document-version-actions" aria-label="Publicação e versões">
+              <button id="document-checkpoint" class="secondary-button" type="button">Criar versão</button>
+              <button id="document-history" class="secondary-button" type="button">Histórico</button>
+              <button id="document-export-pdf" class="secondary-button" type="button">Exportar PDF</button>
+              <button id="document-publish" class="primary-button maintenance-primary" type="button">Publicar</button>
+            </div>
+            <div class="document-save-area">
+              <span id="document-save-state" class="document-save-state idle" role="status" aria-live="polite">Sem alterações</span>
+              <button id="document-save-now" class="secondary-button" type="button" title="Salvar agora (Ctrl+S)">Salvar agora</button>
+            </div>
+          </header>
+          <div id="document-toolbar" class="document-toolbar" role="toolbar" aria-label="Formatação do caderno">
+            <div class="document-toolbar-row">
+              <div class="document-tool-group" aria-label="Histórico">
+                <button type="button" data-editor-command="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>
+                <button type="button" data-editor-command="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer">↷</button>
+              </div>
+              <div class="document-tool-group document-tool-selects" aria-label="Fonte">
+                <select id="document-font-family" title="Família da fonte" aria-label="Família da fonte">
+                  <option value="">Fonte</option><option>Arial</option><option>Times New Roman</option><option>Calibri</option><option>Georgia</option><option>Courier New</option><option>Roboto</option><option>Open Sans</option>
+                </select>
+                <label class="font-size-field" title="Tamanho de 8 a 72 pontos"><span class="sr-only">Tamanho da fonte</span><input id="document-font-size" type="number" min="8" max="72" step="1" value="12" list="font-size-options" aria-label="Tamanho da fonte em pontos"><span>pt</span></label>
+                <datalist id="font-size-options"><option value="8"><option value="9"><option value="10"><option value="11"><option value="12"><option value="14"><option value="16"><option value="18"><option value="20"><option value="24"><option value="28"><option value="32"><option value="36"><option value="48"><option value="60"><option value="72"></datalist>
+              </div>
+              <div class="document-tool-group" aria-label="Formatação de texto">
+                <button type="button" data-editor-command="bold" title="Negrito (Ctrl+B)" aria-label="Negrito"><strong>N</strong></button>
+                <button type="button" data-editor-command="italic" title="Itálico (Ctrl+I)" aria-label="Itálico"><em>I</em></button>
+                <button type="button" data-editor-command="underline" title="Sublinhado (Ctrl+U)" aria-label="Sublinhado"><u>S</u></button>
+                <button type="button" data-editor-command="strike" title="Tachado" aria-label="Tachado"><s>T</s></button>
+                <button type="button" data-editor-command="subscript" title="Subscrito" aria-label="Subscrito">X<sub>2</sub></button>
+                <button type="button" data-editor-command="superscript" title="Sobrescrito" aria-label="Sobrescrito">X<sup>2</sup></button>
+              </div>
+              <div class="document-tool-group document-colors" aria-label="Cores">
+                <label title="Cor do texto"><span>A</span><input id="document-text-color" type="color" value="#24242a" aria-label="Cor do texto"></label>
+                <details class="document-palette"><summary title="Paleta da cor do texto" aria-label="Paleta da cor do texto">▾</summary><div><button type="button" data-text-color="#24242a" style="--swatch:#24242a" aria-label="Texto preto"></button><button type="button" data-text-color="#9c2e35" style="--swatch:#9c2e35" aria-label="Texto vermelho"></button><button type="button" data-text-color="#145c9e" style="--swatch:#145c9e" aria-label="Texto azul"></button><button type="button" data-text-color="#26734d" style="--swatch:#26734d" aria-label="Texto verde"></button><button type="button" data-text-color="#6f42c1" style="--swatch:#6f42c1" aria-label="Texto roxo"></button></div></details>
+                <label title="Cor de destaque"><span>▰</span><input id="document-highlight-color" type="color" value="#fff3a3" aria-label="Cor de destaque"></label>
+                <details class="document-palette"><summary title="Paleta de destaque" aria-label="Paleta de destaque">▾</summary><div><button type="button" data-highlight-color="#fff3a3" style="--swatch:#fff3a3" aria-label="Destaque amarelo"></button><button type="button" data-highlight-color="#ffd1d1" style="--swatch:#ffd1d1" aria-label="Destaque vermelho"></button><button type="button" data-highlight-color="#cfe8ff" style="--swatch:#cfe8ff" aria-label="Destaque azul"></button><button type="button" data-highlight-color="#d4f4dd" style="--swatch:#d4f4dd" aria-label="Destaque verde"></button><button type="button" data-highlight-color="#e9dcff" style="--swatch:#e9dcff" aria-label="Destaque roxo"></button></div></details>
+                <button type="button" data-editor-command="clear-format" title="Limpar formatação" aria-label="Limpar formatação">Tx</button>
+              </div>
+            </div>
+            <div class="document-toolbar-row">
+              <div class="document-tool-group document-tool-selects" aria-label="Estilo do parágrafo">
+                <select id="document-block-style" title="Estilo" aria-label="Estilo do bloco"><option value="paragraph">Parágrafo normal</option><option value="heading-1">Título 1</option><option value="heading-2">Título 2</option><option value="heading-3">Título 3</option><option value="heading-4">Título 4</option><option value="heading-5">Título 5</option><option value="heading-6">Título 6</option></select>
+                <select id="document-line-height" title="Entrelinhas" aria-label="Espaçamento entre linhas"><option value="1">1,0</option><option value="1.15">1,15</option><option value="1.5" selected>1,5</option><option value="2">2,0</option><option value="2.5">2,5</option></select>
+                <select id="document-paragraph-spacing" title="Espaço após o parágrafo" aria-label="Espaçamento entre parágrafos"><option value="0">Após 0</option><option value="0.5em">Após 0,5</option><option value="1em" selected>Após 1</option><option value="1.5em">Após 1,5</option><option value="2em">Após 2</option></select>
+              </div>
+              <div class="document-tool-group" aria-label="Alinhamento e recuo">
+                <button type="button" data-editor-command="align-left" title="Alinhar à esquerda" aria-label="Alinhar à esquerda">≡</button>
+                <button type="button" data-editor-command="align-center" title="Centralizar" aria-label="Centralizar">≣</button>
+                <button type="button" data-editor-command="align-right" title="Alinhar à direita" aria-label="Alinhar à direita">≡</button>
+                <button type="button" data-editor-command="align-justify" title="Justificar" aria-label="Justificar">▤</button>
+                <button type="button" data-editor-command="indent-less" title="Diminuir recuo" aria-label="Diminuir recuo">⇤</button>
+                <button type="button" data-editor-command="indent-more" title="Aumentar recuo" aria-label="Aumentar recuo">⇥</button>
+              </div>
+              <div class="document-tool-group document-tool-selects" aria-label="Listas">
+                <button type="button" data-editor-command="bullet-list" title="Lista com marcadores" aria-label="Lista com marcadores">• Lista</button>
+                <button type="button" data-editor-command="ordered-list" title="Lista numerada" aria-label="Lista numerada">1. Lista</button>
+                <select id="document-numbering-style" title="Estilo da numeração" aria-label="Estilo da numeração"><option value="decimal">1., 1.1</option><option value="lower-alpha">a), b)</option><option value="lower-roman">i), ii)</option></select>
+                <button type="button" data-editor-command="task-list" title="Lista de tarefas" aria-label="Lista de tarefas">☑</button>
+              </div>
+              <div class="document-tool-group" aria-label="Blocos">
+                <button type="button" data-editor-command="blockquote" title="Citação" aria-label="Citação">❝</button>
+                <button type="button" data-editor-command="callout" title="Quadro de destaque" aria-label="Quadro de destaque">Nota</button>
+                <button type="button" data-editor-command="horizontal-rule" title="Linha horizontal" aria-label="Linha horizontal">―</button>
+                <button type="button" data-editor-command="page-break" title="Quebra de página" aria-label="Quebra de página">Quebra</button>
+              </div>
+              <div class="document-tool-group" aria-label="Inserir">
+                <button type="button" data-editor-command="link" title="Inserir link" aria-label="Inserir link">🔗</button>
+                <button type="button" data-editor-command="unlink" title="Remover link" aria-label="Remover link">⛓</button>
+                <button type="button" data-editor-command="anchor" title="Criar âncora interna" aria-label="Criar âncora interna">#</button>
+                <button type="button" data-editor-command="insert-table" title="Inserir tabela 3 por 3" aria-label="Inserir tabela">Tabela</button>
+                <button type="button" data-editor-command="upload-image" title="Inserir imagem" aria-label="Inserir imagem">Imagem</button>
+                <button type="button" data-editor-command="acronym" title="Inserir acrônimo por referência" aria-label="Inserir acrônimo">Acrônimo</button>
+                <button type="button" data-editor-command="formula" title="Inserir fórmula estruturada" aria-label="Inserir fórmula">Fórmula</button>
+                <input id="document-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+              </div>
+              <div class="document-tool-group document-tool-actions" aria-label="Ferramentas do documento">
+                <button type="button" data-editor-command="find" title="Localizar e substituir (Ctrl+F)">Localizar</button>
+                <button id="document-read-mode" type="button" data-editor-command="read-mode">Modo leitura</button>
+                <button type="button" data-editor-command="print" title="Visualização para impressão">Imprimir</button>
+              </div>
+            </div>
+            <div id="document-table-tools" class="document-context-tools" hidden aria-label="Ferramentas da tabela">
+              <strong>Tabela:</strong><button type="button" data-editor-command="table-row-before">Linha antes</button><button type="button" data-editor-command="table-row-after">Linha depois</button><button type="button" data-editor-command="table-row-delete">Remover linha</button><button type="button" data-editor-command="table-column-before">Coluna antes</button><button type="button" data-editor-command="table-column-after">Coluna depois</button><button type="button" data-editor-command="table-column-delete">Remover coluna</button><button type="button" data-editor-command="table-merge">Mesclar</button><button type="button" data-editor-command="table-split">Separar</button><button type="button" data-editor-command="table-header">Linha de cabeçalho</button><button type="button" data-editor-command="table-delete" class="danger-inline">Excluir tabela</button>
+            </div>
+            <div id="document-image-tools" class="document-context-tools" hidden aria-label="Ferramentas da imagem">
+              <strong>Imagem:</strong><label>Largura <select id="document-image-width"><option value="240">Pequena</option><option value="450">Média</option><option value="680">Grande</option><option value="900" selected>Página</option></select></label><button type="button" data-editor-command="image-left">Esquerda</button><button type="button" data-editor-command="image-center">Centro</button><button type="button" data-editor-command="image-right">Direita</button><button type="button" data-editor-command="image-caption">Legenda</button><button type="button" data-editor-command="image-alt">Texto alternativo</button>
+            </div>
+            <span id="document-upload-state" class="document-upload-state" role="status" aria-live="polite" hidden></span>
+          </div>
+          <div id="document-slash-menu" class="document-slash-menu" hidden aria-label="Inserir elemento">
+            <p>Inserir com “/”</p><button type="button" data-slash-command="acronym" data-slash-label="acronimo sigla referencia">Acrônimo</button><button type="button" data-slash-command="formula" data-slash-label="formula latex equacao matematica">Fórmula</button><button type="button" data-slash-command="insert-table" data-slash-label="tabela">Tabela</button><button type="button" data-slash-command="upload-image" data-slash-label="imagem foto">Imagem</button><button type="button" data-slash-command="callout" data-slash-label="nota quadro destaque callout">Quadro de destaque</button><button type="button" data-slash-command="blockquote" data-slash-label="citacao">Citação</button><button type="button" data-slash-command="page-break" data-slash-label="quebra pagina">Quebra de página</button><button type="button" data-slash-command="horizontal-rule" data-slash-label="linha horizontal">Linha horizontal</button><button type="button" data-slash-command="task-list" data-slash-label="lista tarefa">Lista de tarefas</button>
+          </div>
+          <div class="document-editor-body">
+            <div class="document-editor-scroll">
+              <div class="document-page">
+                <div id="document-editor" class="document-editor" aria-label="Conteúdo do documento"></div>
+              </div>
+            </div>
+            <aside class="document-outline" aria-label="Sumário do documento"><div><p class="eyebrow">Sumário automático</p><nav id="document-toc" class="document-toc"></nav></div><p id="document-text-stats" class="document-text-stats">0 palavras · 0 caracteres</p></aside>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="full-record-dialog" class="full-record-dialog">
+    <div class="full-record-shell">
+      <header class="full-record-topbar">
+        <div>
+          <p class="eyebrow">Visualização completa</p>
+          <h3 id="full-record-title">Ficha do acrônimo</h3>
+        </div>
+        <button id="close-full-record" class="close-button" type="button" aria-label="Fechar ficha completa">×</button>
+      </header>
+      <div id="full-record-body" class="full-record-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="dependency-dialog" class="dependency-dialog">
+    <div class="dialog-shell">
+      <header>
+        <div><p class="eyebrow">Mapa de relacionamento</p><h3 id="dialog-title">Dependências</h3></div>
+        <button id="close-dialog" class="close-button" type="button" aria-label="Fechar">×</button>
+      </header>
+      <div class="relationship-grid">
+        <section><span class="relationship-label">Usa diretamente</span><div id="upstream-list" class="relationship-list"></div></section>
+        <div class="relationship-center"><span id="relationship-root">—</span></div>
+        <section><span class="relationship-label">É usado por</span><div id="downstream-list" class="relationship-list"></div></section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="acronym-editor-dialog" class="editor-dialog">
+    <form id="acronym-form" class="editor-shell" method="dialog">
+      <header class="editor-header">
+        <div><p class="eyebrow">Manutenção</p><h3 id="editor-title">Novo acrônimo</h3><p>Preencha os dados conhecidos. Os campos marcados com * são obrigatórios.</p></div>
+        <button id="close-editor" class="close-button" type="button" aria-label="Fechar editor">×</button>
+      </header>
+      <div class="editor-body">
+        <section class="form-section">
+          <div class="form-section-heading"><span>01</span><div><h4>Identificação</h4><p>Dados principais exibidos na consulta.</p></div></div>
+          <div class="form-grid">
+            <label><span>Acrônimo *</span><input name="acronimo" required maxlength="80" placeholder="Ex.: TOT_P"></label>
+            <label class="wide"><span>Nome completo *</span><input name="nome_extenso" required maxlength="240" placeholder="Ex.: Total de Perdas da Rede Básica"></label>
+            <label class="full"><span>Descrição do acrônimo</span><textarea name="descricao" rows="3"></textarea></label>
+            <label><span>Tipo</span><select name="tipo"><option value="Calculado">Calculado</option><option value="Conjunto">Conjunto</option><option value="Dado de Entrada">Dado de Entrada</option><option value="Dado de Saída">Dado de Saída</option></select></label>
+            <label><span>Versão da regra</span><input name="versao_regra" value="2026.1.0"></label>
+            <label><span>Unidade</span><input name="unidade" placeholder="MWh, MW, n.a."></label>
+            <label><span>Dimensões</span><input name="dimensoes" placeholder="p, j"></label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="form-section-heading"><span>02</span><div><h4>Expressão e linha de comando</h4><p>Conteúdo técnico e forma de apresentação.</p></div></div>
+          <div class="form-grid">
+            <label class="full"><span>Texto da linha de comando</span><textarea name="texto_linha_comando" rows="4"></textarea></label>
+            <label class="full"><span>Fórmula em LaTeX</span><textarea name="formula_latex" rows="4" class="code-input" placeholder="TOT\_P_{j} = TOT\_G_{j} - TOT\_C_{j}"></textarea></label>
+            <label class="full"><span>Condicional</span><textarea name="condicional" rows="3"></textarea></label>
+            <label><span>Número da linha de comando</span><input name="numero_linha_comando" type="number" min="0"></label>
+            <label><span>Status da fórmula</span><select name="status_revisao_formula"><option value="verificada_visualmente">Verificada visualmente</option><option value="pendente">Pendente</option><option value="nao_aplicavel">Não aplicável</option></select></label>
+            <label class="full"><span>Linhas condicionais estruturadas (JSON)</span><textarea name="linhas_comando" rows="5" class="code-input" placeholder='[{"numero":"1","texto":"…","condicional":"…","formula_latex":"…"}]'></textarea><small>Use somente quando houver mais de uma condição ou fórmula.</small></label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="form-section-heading"><span>03</span><div><h4>Classificação e origem</h4><p>Filtros, rastreabilidade e relacionamentos.</p></div></div>
+          <div class="form-grid">
+            <label><span>Categoria</span><input name="categoria" placeholder="Gerador, Distribuidor…"></label>
+            <label><span>Assunto</span><input name="assunto"></label>
+            <label><span>Fornecedor do dado</span><input name="fornecedor_dado"></label>
+            <label><span>ES</span><select name="es"><option value="">Não conferido</option><option value="true">Sim</option><option value="false">Não</option></select></label>
+            <label class="wide"><span>Caderno de origem</span><input name="caderno_origem" value="Medição Contábil"></label>
+            <label class="wide"><span>Seção do caderno</span><input name="secao_caderno"></label>
+            <label><span>Páginas do PDF</span><input name="paginas_pdf" placeholder="29, 30"></label>
+            <label><span>IDs de equação</span><input name="equacao_ids" placeholder="eq-01, eq-02"></label>
+            <label class="full"><span>Acrônimos usados na equação</span><input name="dependencias" placeholder="MED_C, XP_CLF"></label>
+            <label class="full"><span>Condições de aplicação</span><textarea name="condicoes_aplicacao" rows="3"></textarea></label>
+            <label class="full"><span>Texto da ES</span><textarea name="texto_es" rows="3"></textarea></label>
+            <label class="full"><span>Quadro importante</span><textarea name="texto_quadro_importante" rows="3"></textarea></label>
+            <label class="full"><span>Valores possíveis</span><textarea name="valores_possiveis" rows="2"></textarea></label>
+          </div>
+        </section>
+      </div>
+      <footer class="editor-footer">
+        <span id="editor-feedback" role="status"></span>
+        <div><button id="cancel-editor" class="secondary-button" type="button">Cancelar</button><button class="primary-button maintenance-primary" type="submit">Salvar acrônimo</button></div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" class="confirm-dialog">
+    <div class="confirm-shell">
+      <div class="danger-icon">!</div>
+      <h3>Inativar acrônimo?</h3>
+      <p id="delete-message">Esta ação impedirá novas inserções sem quebrar documentos existentes.</p>
+      <div><button id="cancel-delete" class="secondary-button" type="button">Cancelar</button><button id="confirm-delete" class="danger-button" type="button">Inativar</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="connection-dialog" class="connection-dialog">
+    <div class="connection-shell">
+      <header><div><p class="eyebrow">Preparação técnica</p><h3>Banco de dados online</h3></div><button id="close-connection" class="close-button" type="button" aria-label="Fechar">×</button></header>
+      <div class="connection-steps">
+        <article><span>1</span><div><strong>Banco PostgreSQL</strong><p>Tabela de acrônimos, histórico de alterações e perfis administrativos.</p></div></article>
+        <article><span>2</span><div><strong>Login seguro</strong><p>Somente usuários autorizados podem criar, editar ou remover. A consulta continua disponível conforme a política definida.</p></div></article>
+        <article><span>3</span><div><strong>Publicação integrada</strong><p>As alterações aparecem imediatamente no localizador, sem recompilar o site.</p></div></article>
+      </div>
+      <p class="connection-note">A estrutura SQL e as políticas de segurança estão prontas no projeto. A ativação no Supabase depende da sua autorização explícita.</p>
+    </div>
+  </dialog>
+
+  <dialog id="document-title-dialog" class="confirm-dialog document-title-dialog">
+    <form id="document-title-form" class="confirm-shell">
+      <p class="eyebrow">Cadernos</p>
+      <h3 id="document-title-dialog-heading">Novo documento</h3>
+      <label class="document-title-field"><span>Título</span><input id="document-title-input" name="titulo" required maxlength="300" autocomplete="off"></label>
+      <p id="document-title-feedback" class="document-dialog-feedback" role="status"></p>
+      <div><button id="cancel-document-title" class="secondary-button" type="button">Cancelar</button><button class="primary-button maintenance-primary" type="submit">Salvar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="document-delete-dialog" class="confirm-dialog">
+    <div class="confirm-shell">
+      <div class="danger-icon">!</div>
+      <h3>Excluir documento?</h3>
+      <p id="document-delete-message">O documento deixará de aparecer na lista.</p>
+      <div><button id="cancel-document-delete" class="secondary-button" type="button">Cancelar</button><button id="confirm-document-delete" class="danger-button" type="button">Excluir</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="document-link-dialog" class="confirm-dialog document-link-dialog">
+    <form id="document-link-form" class="confirm-shell">
+      <p class="eyebrow">Link</p><h3>Inserir ou editar link</h3>
+      <label class="document-title-field"><span>URL externa</span><input id="document-link-url" type="text" placeholder="https://… ou mailto:…"></label>
+      <label class="document-title-field"><span>Ou vincular a outro documento</span><select id="document-link-document"></select></label>
+      <label class="document-title-field"><span>Âncora interna opcional</span><input id="document-link-anchor" type="text" placeholder="nome-da-secao"></label>
+      <p id="document-link-feedback" class="document-dialog-feedback" role="status"></p>
+      <div><button id="cancel-document-link" class="secondary-button" type="button">Cancelar</button><button class="primary-button maintenance-primary" type="submit">Aplicar link</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="document-find-dialog" class="confirm-dialog document-find-dialog">
+    <form id="document-find-form" class="confirm-shell">
+      <p class="eyebrow">Edição</p><h3>Localizar e substituir</h3>
+      <label class="document-title-field"><span>Localizar</span><input id="document-find-text" type="search" autocomplete="off"></label>
+      <label class="document-title-field"><span>Substituir por</span><input id="document-replace-text" type="text" autocomplete="off"></label>
+      <label class="document-check-field"><input id="document-find-case" type="checkbox"><span>Diferenciar maiúsculas e minúsculas</span></label>
+      <p id="document-find-feedback" class="document-dialog-feedback" role="status"></p>
+      <div class="document-find-actions"><button id="close-document-find" class="secondary-button" type="button">Fechar</button><button class="secondary-button" type="submit">Próxima</button><button id="document-replace-one" class="secondary-button" type="button">Substituir</button><button id="document-replace-all" class="primary-button maintenance-primary" type="button">Substituir todas</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="document-version-action-dialog" class="confirm-dialog document-version-action-dialog">
+    <form id="document-version-action-form" class="confirm-shell">
+      <p class="eyebrow">Versionamento</p>
+      <h3 id="document-version-action-title">Criar versão</h3>
+      <p id="document-version-action-copy">O estado atual será preservado no histórico.</p>
+      <label class="document-title-field"><span>Motivo (opcional)</span><textarea id="document-version-reason" maxlength="500" rows="3" placeholder="Descreva a alteração relevante"></textarea></label>
+      <p id="document-version-action-feedback" class="document-dialog-feedback" role="status"></p>
+      <div><button id="cancel-document-version-action" class="secondary-button" type="button">Cancelar</button><button id="confirm-document-version-action" class="primary-button maintenance-primary" type="submit">Criar versão</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="document-history-dialog" class="document-history-dialog">
+    <div class="document-history-shell">
+      <header>
+        <div><p class="eyebrow">Rastreabilidade</p><h3 id="document-history-title">Histórico de versões</h3><p>Visualize, compare, exporte ou restaure uma versão imutável.</p></div>
+        <button id="close-document-history" class="close-button" type="button" aria-label="Fechar histórico">&times;</button>
+      </header>
+      <div class="document-history-body">
+        <aside>
+          <div id="document-version-list" class="document-version-list"></div>
+          <p id="document-version-empty" class="document-version-empty" hidden>Nenhuma versão foi criada.</p>
+        </aside>
+        <section class="document-version-stage">
+          <div id="document-version-placeholder" class="document-version-placeholder"><span>◴</span><p>Selecione uma versão para visualizar.</p></div>
+          <div id="document-version-preview" class="document-version-preview" hidden></div>
+          <div id="document-version-diff" class="document-version-diff" hidden></div>
+        </section>
+      </div>
+      <footer><p id="document-history-feedback" role="status"></p><button id="close-document-history-footer" class="secondary-button" type="button">Fechar</button></footer>
+    </div>
+  </dialog>
+
+  <dialog id="acronym-selector-dialog" class="acronym-selector-dialog">
+    <div class="acronym-selector-shell">
+      <header>
+        <div><p class="eyebrow">Referência estruturada</p><h3>Inserir acrônimo</h3><p>Pesquise, filtre e pressione Enter. A janela permanece aberta para inserir uma sequência.</p></div>
+        <button id="close-acronym-selector" class="close-button" type="button" aria-label="Fechar seletor">&times;</button>
+      </header>
+      <label class="acronym-selector-search"><span class="sr-only">Pesquisar acrônimo</span><input id="acronym-selector-search" type="search" autocomplete="off" placeholder="Sigla, nome ou descrição…" role="combobox" aria-autocomplete="list" aria-controls="acronym-selector-results" aria-expanded="true"></label>
+      <div id="acronym-selector-filters" class="acronym-selector-filters">
+        <label><span>Tipo</span><select data-acronym-filter="type"><option value="">Todos</option></select></label>
+        <label><span>Categoria</span><select data-acronym-filter="category"><option value="">Todas</option></select></label>
+        <label><span>Assunto</span><select data-acronym-filter="subject"><option value="">Todos</option></select></label>
+        <label><span>ES</span><select data-acronym-filter="es"><option value="">Todos</option><option value="yes">Sim</option><option value="no">Não</option><option value="unknown">Não conferido</option></select></label>
+        <label><span>Unidade</span><select data-acronym-filter="unit"><option value="">Todas</option></select></label>
+        <label><span>Dimensão</span><select data-acronym-filter="dimension"><option value="">Todas</option></select></label>
+        <label><span>Fórmula</span><select data-acronym-filter="formula"><option value="">Todas</option><option value="yes">Com fórmula</option><option value="no">Sem fórmula</option></select></label>
+        <button id="reset-acronym-selector" type="button">Limpar filtros</button>
+      </div>
+      <div class="acronym-selector-content">
+        <section><p id="acronym-selector-count" class="acronym-selector-count">0 resultados</p><div id="acronym-selector-results" class="acronym-selector-results" role="listbox"></div></section>
+        <aside class="acronym-selector-preview">
+          <p class="eyebrow">Prévia</p><h4 id="acronym-preview-symbol">Selecione um acrônimo</h4><strong id="acronym-preview-name"></strong><p id="acronym-preview-description">Use a busca ou as setas do teclado.</p><small id="acronym-preview-indices"></small>
+          <button id="insert-selected-acronym" class="primary-button maintenance-primary" type="button">Inserir no texto</button>
+        </aside>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="acronym-details-dialog" class="confirm-dialog acronym-details-dialog">
+    <div class="confirm-shell">
+      <p class="eyebrow">Acrônimo referenciado</p>
+      <h3 id="acronym-details-title">Acrônimo</h3>
+      <p id="acronym-details-status" class="acronym-details-status"></p>
+      <strong id="acronym-details-name"></strong>
+      <p id="acronym-details-description"></p>
+      <div id="acronym-details-usage" class="acronym-details-usage"></div>
+      <div><a id="acronym-details-catalog-link" class="secondary-button" href="#">Abrir no catálogo</a><button id="close-acronym-details" class="primary-button maintenance-primary" type="button">Fechar</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="formula-editor-dialog" class="formula-editor-dialog">
+    <form id="formula-editor-form" class="formula-editor-shell">
+      <header>
+        <div><p class="eyebrow">Expressão estruturada</p><h3 id="formula-editor-title">Inserir fórmula</h3><p>Escreva LaTeX e insira acrônimos como variáveis vinculadas ao catálogo.</p></div>
+        <button id="close-formula-editor" class="close-button" type="button" aria-label="Fechar editor de fórmula">&times;</button>
+      </header>
+      <div class="formula-editor-body">
+        <section class="formula-compose-panel">
+          <div class="formula-editor-options">
+            <label><span>Exibição</span><select id="formula-display"><option value="block">Bloco centralizado com “Onde:”</option><option value="inline">Inline no parágrafo</option></select></label>
+            <small>Use <code>{{apelido}}</code> para cada variável vinculada.</small>
+          </div>
+          <div id="formula-source-state" class="formula-source-state" hidden>
+            <div><span>Cálculo completo vinculado</span><strong id="formula-source-name"></strong><small>Número, texto, condições e fórmula são atualizados a partir do catálogo.</small></div>
+            <button id="clear-formula-source" class="secondary-button" type="button">Editar como fórmula personalizada</button>
+          </div>
+          <div class="formula-symbol-bar" aria-label="Símbolos matemáticos">
+            <button type="button" data-formula-insert=" + ">+</button><button type="button" data-formula-insert=" - ">−</button><button type="button" data-formula-insert=" \\cdot ">×</button><button type="button" data-formula-insert="\\frac{}{}">Fração</button><button type="button" data-formula-insert="\\sum_{\\substack{c \\in s \\\\ c \\in a}} ">Σ condicionado</button><button type="button" data-formula-insert="^{}">xⁿ</button><button type="button" data-formula-insert="_{}">xₙ</button><button type="button" data-formula-insert=" \\in ">∈</button><button type="button" data-formula-insert="\\left( \\right)">( )</button>
+          </div>
+          <label class="formula-code-label"><span>Expressão LaTeX</span><div id="formula-code-editor" class="formula-code-editor"></div></label>
+          <div class="formula-preview-card">
+            <div><strong>Prévia</strong><span id="formula-preview-status" role="status"></span></div>
+            <div id="formula-preview" class="formula-preview"></div>
+          </div>
+        </section>
+        <aside class="formula-reference-panel">
+          <div><p class="eyebrow">Variáveis</p><h4>Inserir acrônimo</h4><p>A sigla e a descrição continuarão sincronizadas com a base.</p></div>
+          <label><span>Buscar</span><input id="formula-acronym-search" type="search" autocomplete="off" placeholder="Sigla, nome ou descrição…"></label>
+          <label><span>Resultado</span><select id="formula-acronym-results" size="7" aria-label="Resultados de acrônimos"></select></label>
+          <article id="formula-full-calculation-option" class="formula-full-calculation-option">
+            <span id="formula-selected-command-number" class="formula-selected-command-number">s/n</span>
+            <strong id="formula-selected-command-title">Selecione um acrônimo</strong>
+            <p id="formula-selected-command-text">Escolha um item para consultar o cálculo disponível.</p>
+            <button id="use-full-acronym-calculation" class="primary-button maintenance-primary" type="button">Usar cálculo completo</button>
+            <small id="formula-full-calculation-help">Inclui a linha de comando, o cálculo e o bloco “Onde:”.</small>
+          </article>
+          <div class="formula-reference-fields">
+            <label><span>Apelido no LaTeX</span><input id="formula-reference-alias" type="text" pattern="[A-Za-z][A-Za-z0-9_-]*" placeholder="ex.: consumo"></label>
+            <label><span>Índices desta ocorrência</span><input id="formula-reference-indices" type="text" placeholder="ex.: a, s, j"></label>
+          </div>
+          <button id="add-formula-reference" class="secondary-button" type="button">Inserir variável na expressão</button>
+          <div class="formula-reference-list-heading"><strong>Bloco “Onde:”</strong><small>Reordene ou oculte itens; o texto vem da base.</small></div>
+          <div id="formula-reference-list" class="formula-reference-list"></div>
+        </aside>
+      </div>
+      <footer>
+        <p id="formula-editor-feedback" role="alert"></p>
+        <div><button id="cancel-formula-editor" class="secondary-button" type="button">Cancelar</button><button class="primary-button maintenance-primary" type="submit">Aplicar fórmula</button></div>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

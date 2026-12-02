@@ -1,0 +1,50 @@
+{
+  "name": "localizador-acronimos-ccee",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start:server": "node server/index.js",
+    "db:init": "node scripts/inicializar-mariadb.mjs",
+    "db:app-user": "node scripts/configurar-usuario-aplicacao.mjs",
+    "create:admin": "node scripts/criar-admin-mariadb.mjs",
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.118.0",
+    "@tiptap/core": "3.32.0",
+    "@tiptap/extension-character-count": "3.32.0",
+    "@tiptap/extension-highlight": "3.32.0",
+    "@tiptap/extension-image": "3.32.0",
+    "@tiptap/extension-subscript": "3.32.0",
+    "@tiptap/extension-superscript": "3.32.0",
+    "@tiptap/extension-table": "3.32.0",
+    "@tiptap/extension-task-item": "3.32.0",
+    "@tiptap/extension-task-list": "3.32.0",
+    "@tiptap/extension-text-align": "3.32.0",
+    "@tiptap/extension-text-style": "3.32.0",
+    "@tiptap/starter-kit": "3.32.0",
+    "bcryptjs": "^3.0.2",
+    "codemirror": "6.0.2",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "katex": "0.19.1",
+    "multer": "^2.5.0",
+    "mysql2": "^3.14.5"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.8",
+    "@types/node": "26.6.5",
+    "jsdom": "30.1.3",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
+  }
+}
